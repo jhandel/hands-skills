@@ -1,0 +1,21 @@
+{
+  "name": "hands-skills",
+  "owner": {
+    "name": "Josh Handel",
+    "url": "https://github.com/jhandel"
+  },
+  "metadata": {
+    "description": "Shareable Claude Code skills by Josh Handel.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "feature-reel",
+      "source": "./plugins/feature-reel",
+      "description": "Make narrated screen-recording videos of a web app's features: scripted Playwright walkthrough, speed-ups, voice-over in your own ElevenLabs voice, optional music, and YouTube captions.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": ["video", "demo", "screen-recording", "playwright", "elevenlabs", "training"]
+    }
+  ]
+}
