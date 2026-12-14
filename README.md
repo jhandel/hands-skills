@@ -1,54 +1,71 @@
 # hands-skills
 
-Shareable [Claude Code](https://claude.com/claude-code) skills by Josh Handel, packaged as a plugin marketplace so you
-can install just the ones you want and get updates.
+Install skills for **OpenAI Codex** or **Claude Code** from the same GitHub repository. Each plugin has one shared set of instructions, scripts and references.
 
-## Install
+| Plugin | What it does |
+| --- | --- |
+| [Feature Reel](plugins/feature-reel/) | Record a web app walkthrough, review the script, add optional ElevenLabs narration and export an MP4, captions and transcript. |
 
-In Claude Code (CLI or desktop app):
+## OpenAI Codex
 
+Run these commands with a current Codex CLI on the machine that runs your sessions.
+
+```sh
+codex plugin marketplace add jhandel/hands-skills
+codex plugin add feature-reel@hands-skills
 ```
+
+Start a new session and select `feature-reel` from the skills menu. If you use the desktop app, restart it after adding the marketplace and look for **Hands Skills** in the Plugins directory. To refresh the catalog, run `codex plugin marketplace upgrade hands-skills`.
+
+## Claude Code
+
+Run these commands in Claude Code.
+
+```text
 /plugin marketplace add jhandel/hands-skills
-```
-
-Then install any skill below, e.g.:
-
-```
 /plugin install feature-reel@hands-skills
 ```
 
-Or browse with `/plugin` → **Discover**. Update later with `/plugin marketplace update hands-skills`.
+Start a new session and use `/feature-reel:feature-reel` or describe the walkthrough you want. To update, run `/plugin marketplace update hands-skills` followed by `/plugin update feature-reel@hands-skills`.
 
-From a terminal instead:
+## Before your first recording
 
-```bash
-claude plugin marketplace add jhandel/hands-skills
-claude plugin install feature-reel@hands-skills
-```
+Follow the [Feature Reel setup guide](plugins/feature-reel/skills/feature-reel/README.md) for Playwright, FFmpeg and Python. Record on an install with fictional data that is safe to change.
 
-Prefer not to use plugins? Every skill is a plain folder under `plugins/<name>/skills/<name>/`: copy it into
-`~/.claude/skills/` (Windows: `%USERPROFILE%\.claude\skills\`) and start a new session.
+**For generated narration**, [connect the hosted ElevenLabs MCP server](plugins/feature-reel/skills/feature-reel/references/elevenlabs.md) in your chosen client. The plugin installs independently of this optional connection. You can sign in on a different computer and download audio directly onto the recording host.
 
-## Skills
+## Manual installation
 
-| Skill | What it does |
+To use a skill without its marketplace, clone this repository and copy the entire `plugins/<plugin>/skills/<skill>` directory, including scripts and references, into the user skills directory below. On Windows, replace `~` with your user profile directory.
+
+| Client | Example destination |
 | --- | --- |
-| [feature-reel](plugins/feature-reel/skills/feature-reel/) | Narrated screen-recording videos of a web app's features: scripted Playwright walkthrough, speed-ups, voice-over in your own ElevenLabs voice, optional music, YouTube captions. |
+| OpenAI Codex | `~/.agents/skills/feature-reel/` |
+| Claude Code | `~/.claude/skills/feature-reel/` |
 
-## Repo layout
+Start a new session. Use one installation method per client so the same skill does not appear twice. Manual copies need to be refreshed by hand.
 
+## Adding a plugin
+
+```text
+.agents/plugins/marketplace.json          # Codex catalog
+.claude-plugin/marketplace.json           # Claude Code catalog
+plugins/<plugin>/
+  .codex-plugin/plugin.json               # Codex manifest
+  .claude-plugin/plugin.json              # Claude Code manifest
+  skills/<skill>/
+    SKILL.md                              # shared instructions
+    references/                           # optional supporting docs
+    scripts/                              # optional executable helpers
 ```
-.claude-plugin/marketplace.json          # lists every plugin in this repo
-plugins/<name>/.claude-plugin/plugin.json
-plugins/<name>/skills/<name>/SKILL.md    # the skill itself (+ scripts/, references/)
-```
 
-### Adding a new skill
+1. Keep one skill folder per workflow. Resolve resources relative to the loaded skill so the same files work in either plugin cache and in manual installs.
+2. Point both catalog entries at the same `./plugins/<plugin>` directory. Match the name and version in both manifests and the Claude catalog. Bump the plugin version for updates.
+3. Add a row above. Document dependencies and any sign-in or paid steps in the plugin folder.
+4. Run `python3 -m unittest discover -s tests` for offline catalog and audio checks. Install FFmpeg to include the conversion test.
+5. Run `claude plugin validate .` and `claude plugin validate plugins/<plugin>`. In clean test profiles, add the local checkout with `codex plugin marketplace add .` and `claude plugin marketplace add .`. Install the plugin from both catalogs and verify its bundled files before publishing.
 
-1. Create `plugins/<name>/skills/<name>/SKILL.md` (plus any `scripts/` or `references/`).
-2. Add `plugins/<name>/.claude-plugin/plugin.json` (copy an existing one).
-3. Add an entry to `.claude-plugin/marketplace.json` and a row to the table above.
-4. Run `claude plugin validate .` and push. Bump `version` when you change a skill so users get the update.
+See the [OpenAI plugin packaging guide](https://developers.openai.com/plugins/build/plugins) and [Claude Code marketplace guide](https://code.claude.com/docs/en/plugin-marketplaces).
 
 ## License
 

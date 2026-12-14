@@ -14,7 +14,7 @@ syntax, and the Python launcher.
 | numpy + scipy (music only) | `py -m pip install numpy scipy` | `python3 -m pip install numpy scipy` | `sudo apt install python3-numpy python3-scipy` |
 | faster-whisper (align.py) | `py -m pip install faster-whisper` | `python3 -m pip install faster-whisper` | `python3 -m pip install faster-whisper` (in a venv if pip refuses) |
 
-- After a `winget` install, **open a new terminal** (and restart Claude Code) so the new PATH is picked up. Check with
+- After a `winget` install, **open a new terminal** (and restart your client) so the new PATH is picked up. Check with
   `ffmpeg -version`, `node -v`, and the Python launcher below.
 - faster-whisper downloads its speech model (~150 MB for `base.en`) on first use and runs on the CPU; an NVIDIA GPU is used
   automatically if CUDA is set up. A warning about `HF_TOKEN` is harmless.
@@ -32,9 +32,6 @@ commands themselves in PowerShell or cmd:
 | Need | bash / zsh / Git Bash | PowerShell | cmd |
 | --- | --- | --- | --- |
 | One-off environment variable | `CHROME_PATH=/path/chrome node record.mjs` | `$env:CHROME_PATH="C:\path\chrome.exe"; node record.mjs` | `set CHROME_PATH=C:\path\chrome.exe && node record.mjs` |
-| Skill scripts folder (hand-copied install; a plugin install uses the skill's base directory) | `~/.claude/skills/feature-reel/scripts` | `$env:USERPROFILE\.claude\skills\feature-reel\scripts` | `%USERPROFILE%\.claude\skills\feature-reel\scripts` |
-| Downloads folder | `~/Downloads` | `$env:USERPROFILE\Downloads` | `%USERPROFILE%\Downloads` |
-| Move a take | `mv ~/Downloads/ElevenLabs_*.mp3 .` | `Move-Item $env:USERPROFILE\Downloads\ElevenLabs_*.mp3 .` | `move %USERPROFILE%\Downloads\ElevenLabs_*.mp3 .` |
 
 - Prefer the scripts' flags over environment variables: `record.mjs --url=… --state=…` works in every shell.
 - Quote paths with spaces (`"C:\Users\Jane Doe\reels"`). Forward slashes work in paths for Node, Python and ffmpeg on
@@ -48,10 +45,11 @@ Chrome paths if `CHROME_PATH` is needed:
 - macOS: `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`
 - Linux: `/usr/bin/google-chrome` or `/usr/bin/chromium`
 
-## When Chrome and the reel folder are on different machines
-If Claude Code runs on a remote Linux box but the user's Chrome (with Claude in Chrome and ElevenLabs) is on their own
-Windows or Mac computer, ElevenLabs downloads land in the user's Downloads folder, not the reel folder. Ask the user to copy
-them over (`scp`, a shared folder, or drag-and-drop into the remote editor), and say exactly which files and where.
+## Remote narration
+Run the MCP client and `save_take.py` on the computer that holds the reel. The user can authorize ElevenLabs
+from a browser on a different device. See [the remote sign-in steps](elevenlabs.md#openai-codex).
+For plugin installs, use the loaded skill's own `scripts` path. On Windows, replace `python3` with `py`
+and use the PowerShell pipeline shown in the narration guide.
 
 ## Text encoding
 The Python scripts read and write UTF-8 and force UTF-8 console output, so names with accents (Eiríkr) and symbols

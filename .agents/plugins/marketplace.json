@@ -1,0 +1,20 @@
+{
+  "name": "hands-skills",
+  "interface": {
+    "displayName": "Hands Skills"
+  },
+  "plugins": [
+    {
+      "name": "feature-reel",
+      "source": {
+        "source": "local",
+        "path": "./plugins/feature-reel"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

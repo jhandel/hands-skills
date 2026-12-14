@@ -1,7 +1,7 @@
 {
   "name": "feature-reel",
-  "version": "1.0.0",
-  "description": "Make narrated screen-recording videos of a web app's features: scripted Playwright walkthrough, speed-ups, voice-over in your own ElevenLabs voice, optional music, and YouTube captions.",
+  "version": "1.1.0",
+  "description": "Record a web app walkthrough with Playwright, add optional narration through ElevenLabs MCP, and export video, captions and transcripts.",
   "author": {
     "name": "Josh Handel",
     "url": "https://github.com/jhandel"
@@ -9,5 +9,12 @@
   "homepage": "https://github.com/jhandel/hands-skills",
   "repository": "https://github.com/jhandel/hands-skills",
   "license": "MIT",
-  "keywords": ["video", "demo", "screen-recording", "playwright", "elevenlabs", "training"]
+  "keywords": [
+    "video",
+    "demo",
+    "screen-recording",
+    "playwright",
+    "elevenlabs",
+    "training"
+  ]
 }

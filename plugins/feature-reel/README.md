@@ -1,9 +1,23 @@
-# feature-reel
+# Feature Reel
 
-A Claude Code plugin with one skill, `feature-reel`: Claude records a scripted walkthrough of a web app, speeds up the slow
-parts, writes a voice-over script for you to edit, generates the narration in your own cloned ElevenLabs voice, lines each
-sentence up with what's on screen, and produces MP4s plus YouTube captions and transcripts. Optional original music.
+Create narrated walkthroughs of web apps with **OpenAI Codex** or **Claude Code**. Both clients use the same Playwright recorder, editing scripts, ElevenLabs MCP workflow and caption tools.
 
-Install: `/plugin marketplace add jhandel/hands-skills`, then `/plugin install feature-reel@hands-skills`.
+## Install
 
-Requirements, usage and what's inside: see the [skill's README](skills/feature-reel/README.md).
+**OpenAI Codex** (terminal)
+
+```sh
+codex plugin marketplace add jhandel/hands-skills
+codex plugin add feature-reel@hands-skills
+```
+
+**Claude Code** (in the chat)
+
+```text
+/plugin marketplace add jhandel/hands-skills
+/plugin install feature-reel@hands-skills
+```
+
+Start a new session and [check the recording requirements](skills/feature-reel/README.md). For generated narration, [connect ElevenLabs over MCP](skills/feature-reel/references/elevenlabs.md). You can also supply your own audio or make a silent walkthrough.
+
+Try asking “Make a two-minute desktop walkthrough of filing a report on my training site. Show me the silent cut and script before generating narration.”

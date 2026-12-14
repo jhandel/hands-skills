@@ -1,48 +1,71 @@
-# Voice-over on ElevenLabs, in the user's own voice
+# ElevenLabs narration over MCP
 
-The user has an ElevenLabs account with a trained clone of their voice and is signed in to it in their Chrome. Work through
-**Claude in Chrome**: load the `anthropic-skills:chrome-browser` skill and its tools first. Never ask for, type or log their
-password or API key.
+Use the [hosted ElevenLabs MCP server](https://elevenlabs.io/docs/eleven-api/resources/mcp-server) for text to speech. The user authorizes a workspace through OAuth. The client runs where the reel is built, so a browser on another machine can handle sign-in. Audio downloads go straight to the reel folder.
 
-## Through the website (the usual way)
-1. Open a new tab at `https://elevenlabs.io/app/speech-synthesis/text-to-speech`.
-   - If it shows a sign-in page, ask the user to sign in there, then continue.
-2. **Voice:** ask the user which voice is theirs (its name in the voice picker) and select it. **Model:** the newest
-   expressive model offered, unless the user prefers another. Leave stability and similarity at their defaults.
-3. **Text:**
-   - Read what is already in the text box first. The user may have edited the script there; their version wins. Note any
-     differences from `voiceover-script.md` and tell them.
-   - The box can hold several speaker blocks. Make sure there is exactly one, set to the user's voice; remove any empty
-     extra block.
-   - Clear the text (hover the box and use its clear control), click into it, and type the TTS text: one paragraph per
-     line, a blank line between lines.
-   - Before generating, check with a small page script that the box holds one speaker block and the expected number of
-     characters.
-4. **Generate.** This spends the user's credits; one generation per script (or per chapter) is normal. Each generation
-   gives **two takes**.
-5. **Download both takes.**
-   - The layout shifts after generating, so use `find` with "Download" and click the refs under the newest generation,
-     not screen coordinates.
-   - Files land in the user's Downloads folder as `ElevenLabs_<date>_<voice name>_….mp3` (see `platforms.md` for the
-     folder on each OS). Move them into the reel folder as `vo-take1.mp3` and `vo-take2.mp3`; keep earlier rounds in
-     `takes-v1/`, `takes-v2/`, …
-   - If the filename shows a different voice name than expected, check the History panel to see which voice generated it,
-     and tell the user to listen before using it.
-6. Close the tab you opened.
-7. Mix with take 1; mention take 2 so the user can pick by ear (`--vo vo-take2.mp3`, nothing else changes).
+Skip setup for silent videos, music-only videos or narration the user has already supplied. Generation spends the selected workspace’s credits. Connection and voice lookup do not generate speech.
 
-## A series of videos
-- Generate one take per chapter, with that chapter's lines only. Name them `out/<chapter>/vo-take1.mp3` etc.
-- After a feedback round, regenerate only the chapters whose lines changed, and run `align.py` on each new take.
+## Connect once
 
-## Through the API (only if the user sets it up)
-Only if the user has put `ELEVENLABS_API_KEY` in their environment themselves; use it without printing it. The
-`/v1/text-to-speech/<voice_id>/with-timestamps` endpoint returns `audio_base64` plus a character alignment, from which
-exact line boundaries can be computed instead of running `align.py`. List voices with `GET /v1/voices` and models with
-`GET /v1/models` (header `xi-api-key`). Build JSON bodies with a script, not by hand, so quotes in the text survive.
+Use a current client. If ElevenLabs is already available, verify the tools below before adding another connection. Use the workspace’s regional endpoint if it requires data residency. If the feature-reel plugin is installed, configure the server separately so silent projects do not require ElevenLabs. Leave credentials, callback URLs and signed media links out of chat, Git, terminal history and logs.
 
-## Writing for the voice
-- Spell things the way they should be said: domains ("example dot org"), numbers and prices ("six dollars"), acronyms
-  ("R S V P", "A M P", "three D" if "3D" comes out wrong).
-- Short sentences. Commas and full stops shape the pacing; a dash gives a slightly longer breath.
-- One script line per paragraph, so every line boundary is a clear pause.
+### OpenAI Codex
+
+On the machine running Codex, merge the following table into the user’s `~/.codex/config.toml` (or `$CODEX_HOME/config.toml`). Edit an existing `elevenlabs` table in place if present. Keep unrelated settings.
+
+```toml
+[mcp_servers.elevenlabs]
+url = "https://api.elevenlabs.io/v1/mcp"
+scopes = ["text_to_speech", "flows"]
+```
+
+Run `codex mcp login elevenlabs`. Choose the workspace, review Text to Speech and Flows access, and authorize. Check `codex mcp list` and start a new session. The two scopes cover voice selection and the generation, status and retrieval calls used below.
+
+**Remote or headless host.** With the same configuration, run this in the user’s own terminal on the recording host.
+
+```sh
+codex mcp login elevenlabs --no-browser --scopes text_to_speech,flows
+```
+
+Open the printed link in the user’s browser and sign in. A loopback callback page can fail to load on a separate computer. Copy the full redirect URL from the address bar and paste it only into the hidden prompt in the original terminal. The assistant should never receive the callback. See [Codex MCP authentication](https://developers.openai.com/codex/mcp).
+
+### Claude Code
+
+Run this in a terminal on the recording host to make the connection available across the user’s projects. Omit `--scope user` for a connection local to the current project.
+
+```sh
+claude mcp add --transport http --scope user elevenlabs https://api.elevenlabs.io/v1/mcp
+```
+
+In Claude Code, open `/mcp`, select `elevenlabs` and choose **Authenticate**. Follow the sign-in prompt, check the workspace and review the requested permissions. Confirm the server is connected in `/mcp`. See [Claude Code MCP setup](https://code.claude.com/docs/en/mcp).
+
+## Verify without spending credits
+
+1. Find `creative_list_voices`, `creative_generate_speech`, `creative_get_flow_run_status` and `creative_get_generations` in the client’s tool list. Names may have a server prefix. If missing, check the endpoint, workspace and permissions, then refresh the connection or start a new session. Keep the silent cut and script available if setup is blocked.
+2. Ask which voice to use if unspecified. Call `creative_list_voices` with `search` set to the display name and `languages` set to the speech language, for example `["en"]`. Inspect additional pages when needed. Use the matching `voice_id`. Resolve absent or ambiguous matches with the user before spending credits. Never silently substitute a library voice for a saved voice.
+3. Confirm the approved wording in `tts.txt`, one paragraph per scene. Spell out numbers, domains and acronyms for speech. Keep ordinary spelling in `display.txt` for viewers. Confirm the model and number of takes. The model choices are in the live tool schema. Use `estimate_only: true` for a cost preview when available.
+
+## Generate once per approved script
+
+- After the user approves generation, call `creative_generate_speech` with the complete `prompt` from `tts.txt`, the selected `voice_id` and `model_id`, and an explicit `generations_count`. Use **one** take unless more were requested. Omitting the count can generate two paid takes. Use a separate request for each approved chapter.
+- Save the returned `flow_id`, `node_id` and `session_ids` in private project notes immediately, along with the voice, model and chapter. Reuse those IDs after an interruption. Keep signed links out of the notes.
+- Poll `creative_get_flow_run_status` with the same `flow_id` and `session_ids`. Honor `poll_after_seconds`. Stop on `all_completed` or `has_failures`. If progress stalls, keep the IDs and report the pending state. A timeout or lost response is not permission to generate again. Check the existing Flow for a completed or pending generation first.
+- Match each completed audio result to the request. Save its `id` as the generation ID and record any reported credit cost. On partial failure, keep completed takes and report which failed. Obtain approval before any additional paid attempt.
+
+## Save and verify the take
+
+Use the completed audio entry’s `content_url`. For an expired link, call `creative_get_generations` with `flow_id` and `generation_ids` and use the matching `full_res_url`. Refreshing the URL does not create new speech. If IDs were lost, `creative_get_flow` and `creative_get_flow_node` can recover them from the known flow.
+
+Run [save_take.py](../scripts/save_take.py) on the recording host. It accepts a signed URL or the structured JSON response from either retrieval call on **standard input**. Pipe the value privately, or redirect from a temporary file readable only by the user. Keep that file outside the repository and delete it after use. Never put the signed URL in a command argument. Given multiple results, pass `--generation-id` with the selected audio ID. Use the JSON object with the `generations` array, without the client’s outer response envelope.
+
+```sh
+# Bash or zsh, from the reel folder. The file contains only the structured MCP result.
+python3 save_take.py vo-take1.mp3 < "$private_result"
+```
+
+```powershell
+Get-Content -Raw -Encoding UTF8 $private_result | py save_take.py vo-take1.mp3
+```
+
+For a series, use `out/<chapter>/vo-take1.mp3`. Name additional takes sequentially. The helper checks the HTTPS media host, validates the audio and preserves original MP3 bytes. It converts other audio formats with FFmpeg and refuses to replace an existing take. For an older reel, run the helper from the installed skill’s `scripts` folder.
+
+Keep earlier rounds in a separate folder. Align and mix the selected take using steps 5–6 of [the skill](../SKILL.md). Recompute timings and captions when switching takes. Regenerate only chapters with approved changes. Report the saved paths, durations and known costs, then ask the user to listen.

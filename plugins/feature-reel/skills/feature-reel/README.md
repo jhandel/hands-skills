@@ -1,67 +1,31 @@
-# feature-reel — a Claude Code skill for narrated app videos
+# Feature Reel for OpenAI Codex and Claude Code
 
-Claude records a scripted walkthrough of a web app, speeds up the slow parts, writes a voice-over script for you to edit,
-generates the narration in your own cloned voice on ElevenLabs, lines each sentence up with what's on screen, and produces
-MP4s plus YouTube captions and transcripts. Optional original background music. Works on Windows, macOS and Linux.
+Record a phone or desktop walkthrough with Playwright. Review the silent edit and the script, then add narration in your chosen voice, optional music and synchronized captions. Export an MP4, an SRT file and a transcript. The workflow runs on Windows, macOS and Linux.
 
-It was built while making AMP (KMP) training videos, and `references/amp.md` has notes for that. It works for any web app.
+## Install
 
-## What you need
-- **Claude Code** (desktop app or CLI).
-- **ffmpeg, Node.js 18+, Python 3.9+, and Google Chrome or Microsoft Edge.** Install commands for each OS are in
-  `references/platforms.md`. On Windows, with winget:
-  ```powershell
-  winget install Gyan.FFmpeg
-  winget install OpenJS.NodeJS.LTS
-  winget install Python.Python.3.12
-  py -m pip install faster-whisper numpy scipy
-  ```
-  Then open a new terminal so the tools are on your PATH. `faster-whisper` is for lining up the narration (recommended),
-  `numpy`/`scipy` only for music.
-- **An ElevenLabs account with a cloned voice**, if you want narration in your voice.
-- **The Claude in Chrome extension**, connected, so Claude can drive ElevenLabs in your own Chrome. Claude never
-  handles your ElevenLabs password or API key.
-- **A training or test copy of the app** with fictional data. Claude will ask for its URL and for your confirmation that it
-  holds only training data before recording anything.
+[Install from the Hands Skills marketplace](https://github.com/jhandel/hands-skills#hands-skills) for your client, or copy this entire folder to `~/.agents/skills/feature-reel` for Codex or `~/.claude/skills/feature-reel` for Claude Code. Start a new session.
 
-## Install the skill
-**As a Claude Code plugin (recommended, gets updates):** in Claude Code run
-```
-/plugin marketplace add jhandel/hands-skills
-/plugin install feature-reel@hands-skills
-```
+1. Install Node.js 18+, Python 3.9+, FFmpeg with ffprobe, and Chrome, Edge or Playwright Chromium. The [platform guide](references/platforms.md) includes per-OS commands. The reel setup script installs Playwright in the working folder.
+2. For automatic speech alignment, install `faster-whisper`. For optional background music, install `numpy` and `scipy`.
+3. For generated narration, [connect ElevenLabs MCP](references/elevenlabs.md) using your client’s OAuth flow. Check that the correct workspace and voice are available. You can also use a supplied recording or skip narration.
 
-**Or copy it by hand:** copy this `feature-reel` folder into your Claude skills folder:
-- Windows: `%USERPROFILE%\.claude\skills\feature-reel`
-- macOS / Linux: `~/.claude/skills/feature-reel`
+## Make a walkthrough
 
-PowerShell, from the folder that holds `feature-reel`:
-```powershell
-New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\skills" | Out-Null
-Copy-Item -Recurse feature-reel "$env:USERPROFILE\.claude\skills\"
-```
-macOS / Linux:
-```bash
-mkdir -p ~/.claude/skills && cp -r feature-reel ~/.claude/skills/
-```
-Start a new Claude Code session; the skill is picked up automatically.
+> Make a narrated desktop training video of creating a gathering on my training install, without music.
 
-## Use it
-Ask Claude, for example:
-> Make a narrated training video of creating a gathering in our AMP training install, desktop format, no music.
+Supply the exact training URL and confirm the site contains only fictional data that can be changed. Review the proposed scenes and silent cut before approving the spoken text. For paid narration, confirm the voice and number of takes. A single take is the default. The assistant saves the audio on the recording host, aligns it to the scenes and asks you to listen before sharing.
 
-Claude plans the scenes with you, asks which install and confirms it's training data, records, shows you the silent cut,
-writes the script for you to edit, generates the voice in ElevenLabs, and mixes. You review at each step.
+## Resources
 
-## What's inside
-| Path | What it does |
+| Path | Purpose |
 | --- | --- |
-| `SKILL.md` | The instructions Claude follows |
-| `references/platforms.md` | Installing tools and shell differences on Windows, macOS, Linux |
-| `references/elevenlabs.md` | Generating and downloading the voice-over |
-| `references/amp.md` | Notes for AMP/KMP training videos |
-| `references/sharing.md` | Web copies, captions, and review pages |
-| `scripts/new-reel.mjs` | Sets up a working folder |
-| `scripts/record-template.mjs`, `browser.mjs`, `save-login.mjs`, `header.mjs` | Recording (Playwright + Chrome screencast) |
-| `scripts/trimgaps.py`, `hold.py`, `speedups.py`, `assemble.py` | Cleaning up timing and building the MP4 |
-| `scripts/align.py`, `vo_mix.py`, `captions.py`, `music.py` | Narration placement, mixing, captions, music |
+| [SKILL.md](SKILL.md) | Recording, editing, narration and export workflow |
+| [Platform setup](references/platforms.md) | Dependencies and cross-platform commands |
+| [ElevenLabs MCP](references/elevenlabs.md) | Setup, remote authorization, generation and recovery |
+| [AMP and KMP](references/amp.md) | Training site guidance |
+| [Sharing](references/sharing.md) | Web copies and review pages |
+| `scripts/new-reel.mjs` | Working folder setup |
+| `scripts/record-template.mjs`, `browser.mjs`, `save-login.mjs`, `header.mjs` | Screen recording |
+| `scripts/trimgaps.py`, `hold.py`, `speedups.py`, `assemble.py` | Timing and video editing |
+| `scripts/save_take.py`, `align.py`, `vo_mix.py`, `captions.py`, `music.py` | Audio transfer, alignment, mixing and captions |

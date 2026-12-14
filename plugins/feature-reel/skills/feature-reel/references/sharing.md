@@ -7,7 +7,12 @@
   file itself, not a zip.
 - Give files clear numbered names (`01-quick-create.mp4`, `02a-…`) that match the chapter list reviewers see.
 
-## A review page as a Claude artifact
+## Local review
+In Codex or Claude Code, link or attach the finished files using the client’s available file tools. For a remote
+recording host, make the location clear and confirm that the reviewer can reach it. Keep expiring ElevenLabs
+audio links private. Ask before publishing a video or inviting reviewers.
+
+## A review page as a Claude artifact (optional, Claude only)
 A page with a `<video>` per chapter, a short description, and download buttons works well for review rounds. Things that
 were learned the hard way:
 - Plain `<a href download>` links don't download inside the artifact viewer. Use the `downloads` capability

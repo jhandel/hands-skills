@@ -1,18 +1,17 @@
 ---
 name: feature-reel
-description: Make narrated screen-recording videos of a web app's features — product demos, release walkthroughs, or a series of training videos (for example for an AMP/KMP install). Covers a scripted Playwright + Chrome screencast walkthrough (phone 1080×1920 or desktop 1920×1080), per-scene speed-ups, a voice-over script, the voice-over generated in the user's own cloned voice on ElevenLabs (through Claude in Chrome), line placement checked by transcription, an optional original royalty-free music bed, YouTube captions and transcripts. Works on Windows, macOS and Linux. Use when the user asks for a demo video, feature walkthrough, training video, screen recording, promo reel or "video of the new features", with or without music or narration.
+description: Create narrated or silent web app walkthroughs, training videos and product demos with Playwright. Edit pacing, generate approved voice-overs via ElevenLabs MCP, mix optional music and export MP4s, captions and transcripts.
 ---
 
 # Feature reel: scripted screen recording + voice-over (+ music) + captions
 
-Six stages; the user reviews at each ★:
+Ask the user to review each stage marked ★. Skip narration steps for a silent reel.
 
-1. **Plan** ★ → 2. **Record** (Playwright drives the real app; the CDP screencast saves frames) → 3. **Assemble** (speed-ups, MP4) ★ → 4. **Script** ★ (the user edits it) → 5. **Voice** (ElevenLabs in the user's Chrome) → 6. **Mix + captions** ★
+1. **Plan** ★ → 2. **Record** (Playwright drives the real app; the CDP screencast saves frames) → 3. **Assemble** (speed-ups, MP4) ★ → 4. **Script** ★ (the user edits it) → 5. **Voice** (ElevenLabs MCP or supplied audio) → 6. **Mix + captions** ★
 
-The scripts live in this skill's `scripts/` folder (call it `$S`). Use the skill's base directory as shown when this skill
-loads: installed as a plugin it sits in Claude Code's plugin cache; copied by hand it is `~/.claude/skills/feature-reel/scripts`
-on macOS/Linux or `%USERPROFILE%\.claude\skills\feature-reel\scripts` on Windows. Never edit them in place; `new-reel.mjs`
-copies them into a working folder.
+Resolve `$S` to the `scripts` directory alongside this loaded `SKILL.md`. This works in the OpenAI Codex
+and Claude Code plugin caches and in manual installations. Use `new-reel.mjs` to copy scripts to a working
+folder before editing them.
 
 **Platform:** everything here runs on Windows, macOS and Linux. Read `references/platforms.md` in step 0 when on Windows, or
 when a command fails because of the shell, Python launcher or paths. Below, `python` means whichever of `python3`, `python`
@@ -22,7 +21,9 @@ or `py` works on this machine (find out in step 0 and use it consistently).
 - `ffmpeg` and `ffprobe` on PATH, Node.js ≥ 18, Python ≥ 3.9.
   - `numpy` + `scipy` only for music; `faster-whisper` only for `align.py` (recommended).
 - Google Chrome or Microsoft Edge. Set `CHROME_PATH` for anything else; or `npx playwright install chromium`.
-- Claude in Chrome connected in the user's Chrome, for ElevenLabs (see `references/elevenlabs.md`).
+- For generated narration, follow [ElevenLabs MCP setup](references/elevenlabs.md) and verify the connection
+  with a voice lookup. The user signs in through OAuth. The recording browser needs access only to the target app.
+- Supplied audio, silent cuts and music-only videos can proceed without an ElevenLabs account.
 - Install commands per OS: `references/platforms.md`.
 
 ## 1. Plan (agree this with the user before recording)
@@ -43,7 +44,7 @@ and ask. Restate the URL and the confirmation in the plan you show the user. For
 - **Format:** phone (default; social, product pages): 1080×1920, a 390-px-wide mobile view with an address bar on top.
   Desktop (`--desktop`; docs, training, admin tools): 1920×1080.
 - **One video or a series:** a series (e.g. training chapters) uses one `chapters/<name>.mjs` per video, recorded with
-  `--ch=<name>`; output goes to `out/<name>/`. Keep a `vo_lines.py`/JSON with each chapter's scene → line pairs.
+  `--ch=<name>`; output goes to `out/<name>/`. Keep each chapter’s markers, script, audio and timings in that folder.
 - **Scenes:** an ordered list of what the viewer should see, one short idea each. These become `mark('…')` calls and,
   later, one script line per scene.
 - **Signing in:** the user signs in themselves: `node save-login.mjs <login-url> state.json`, then record with
@@ -97,24 +98,30 @@ python assemble.py reel.mp4 [--dir <dir>] --speedups <dir>/speedups.json [--head
 ```
 - Send the user the MP4 and get an OK on pacing before scripting.
 
-## 4. Script (★ the user edits before any voice is generated)
+## 4. Script and review ★
 - Write `voiceover-script.md`: a table of *starts (from speedups.py) | on screen | line*, one line per scene. Budget about
   2.5 words/s of the scene's length. Plain spoken sentences; lead with what the viewer can do.
 - Under the table, the exact **TTS text**: lines separated by blank lines, spelled for speech ("example dot org",
   "R S V P", prices as words). Also keep the **display text** (as viewers should read it) for captions.
 - `lines.json`: the scene label each line starts on, in order.
-- Then **stop and ask**: "Edit the script first, or generate as is?" Re-read whatever they edited.
-- Check every price, count, feature name and role name against the live app and with the user. Reviewers catch wording
-  ("deputy" vs "officer", what a page is called); expect a feedback round and keep scripts easy to regenerate.
+- Review names, prices, roles and feature labels with the user. For generated speech, confirm the voice,
+  model and take count. Explain the credit cost and wait for approval of the script and paid generation.
+- Reread edits. Save `tts.txt` with the spoken text and `display.txt` with caption text, one paragraph per
+  scene separated by blank lines. Match their order and count to `lines.json`.
 
-## 5. Voice-over: ElevenLabs in the user's own voice
-Follow `references/elevenlabs.md`: Claude in Chrome, the user's cloned voice, paste the TTS text, generate, download both
-takes as `vo-take1.mp3` / `vo-take2.mp3`. Never handle the user's ElevenLabs password or API key.
+## 5. Voice-over via ElevenLabs MCP
+Follow [the ElevenLabs instructions](references/elevenlabs.md) for the tool calls and [save_take.py](scripts/save_take.py)
+for downloading. Match the requested voice exactly, request one take unless more were approved, and save the
+flow and session IDs. Poll that request and retrieve completed audio on the reel host as `vo-take1.mp3`.
+Recover an interrupted download from the same generation. Never repeat a paid call to recover a file.
+For supplied audio, use the approved local file in place of `vo-take1.mp3` and skip generation.
 
-## 6. Mix, check line placement, captions
+## 6. Mix, check line placement, captions ★
+Use the selected take consistently in all three commands. If `faster-whisper` is unavailable, omit the first command and `--cuts`. Run them from the reel folder and pass the
+chapter’s `--dir` to `vo_mix.py` when its markers are in a subdirectory.
 ```bash
 python align.py --vo vo-take1.mp3 --text tts.txt                  # prints cut points (needs faster-whisper)
-python vo_mix.py --video reel.mp4 --vo vo-take1.mp3 --lines lines.json --speedups <dir>/speedups.json --cuts <cuts> --timing-out timing.json --out reel-vo.mp4 [--music bed.wav]
+python vo_mix.py --video reel.mp4 --vo vo-take1.mp3 --lines lines.json --dir <dir> --speedups <dir>/speedups.json --cuts <cuts> --timing-out timing.json --out reel-vo.mp4 [--music bed.wav]
 python captions.py --script display.txt --timing timing.json --vo vo-take1.mp3 --out reel --title "Video title"
 ```
 - **Line placement:** without `--cuts`, `vo_mix.py` cuts the take at its N−1 longest pauses. That fails when a line has a
@@ -131,8 +138,7 @@ python captions.py --script display.txt --timing timing.json --vo vo-take1.mp3 -
 - Sharing with reviewers: `references/sharing.md`.
 
 ## Report honestly
-- You can't hear the result. Say placement came from transcription/pause detection and loudness numbers, and ask the user
-  to listen, especially to any regenerated takes.
+- Report the placement checks you ran and any credits reported by ElevenLabs. Ask the user to listen to the selected take.
 - List deliverables with paths and durations.
 - List everything faked for the video (drawn dropdowns, hidden banners, trimmed gaps, holds) and any training data the
   recording created or changed.
