@@ -1,7 +1,7 @@
 {
   "name": "feature-reel",
-  "version": "1.1.0",
-  "description": "Record a web app walkthrough with Playwright, add optional narration through ElevenLabs MCP, and export video, captions and transcripts.",
+  "version": "1.2.0",
+  "description": "Record a web app walkthrough with Playwright, add optional narration through ElevenLabs MCP, and export video, captions, transcripts and illustrated PDF guides.",
   "author": {
     "name": "Josh Handel",
     "url": "https://github.com/jhandel"

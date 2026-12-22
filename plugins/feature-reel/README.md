@@ -1,6 +1,6 @@
 # Feature Reel
 
-Create narrated walkthroughs of web apps with **OpenAI Codex** or **Claude Code**. Both clients use the same Playwright recorder, editing scripts, ElevenLabs MCP workflow and caption tools.
+Create narrated walkthroughs of web apps with **OpenAI Codex** or **Claude Code**. Both clients use the same Playwright recorder, editing scripts, ElevenLabs MCP workflow and caption tools. Training lessons include a [step-by-step PDF with screenshots](skills/feature-reel/references/training.md).
 
 ## Install
 
