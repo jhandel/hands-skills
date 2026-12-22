@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Skills for Claude Code and OpenAI Codex by Josh Handel.",
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   "plugins": [
     {
       "name": "feature-reel",
       "source": "./plugins/feature-reel",
-      "description": "Record a web app walkthrough with Playwright, add optional narration through ElevenLabs MCP, and export video, captions and transcripts.",
-      "version": "1.1.0",
+      "description": "Record a web app walkthrough with Playwright, add optional narration through ElevenLabs MCP, and export video, captions, transcripts and illustrated PDF guides.",
+      "version": "1.2.0",
       "category": "productivity",
       "keywords": [
         "video",

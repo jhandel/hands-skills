@@ -1,6 +1,6 @@
 # Feature Reel for OpenAI Codex and Claude Code
 
-Record a phone or desktop walkthrough with Playwright. Review the silent edit and the script, then add narration in your chosen voice, optional music and synchronized captions. Export an MP4, an SRT file and a transcript. The workflow runs on Windows, macOS and Linux.
+Record a phone or desktop walkthrough with Playwright. Review the silent edit and the script, then add narration in your chosen voice, optional music and synchronized captions. Export an MP4, an SRT file and a transcript. Pair each training lesson with an illustrated PDF guide. The workflow runs on Windows, macOS and Linux.
 
 ## Install
 
@@ -24,6 +24,7 @@ Supply the exact training URL and confirm the site contains only fictional data 
 | [Platform setup](references/platforms.md) | Dependencies and cross-platform commands |
 | [ElevenLabs MCP](references/elevenlabs.md) | Setup, remote authorization, generation and recovery |
 | [AMP and KMP](references/amp.md) | Training site guidance |
+| [Training lessons](references/training.md) | Lesson tracker, screenshot PDFs, handbook and reusable AMP video style |
 | [Sharing](references/sharing.md) | Web copies and review pages |
 | `scripts/new-reel.mjs` | Working folder setup |
 | `scripts/record-template.mjs`, `browser.mjs`, `save-login.mjs`, `header.mjs` | Screen recording |

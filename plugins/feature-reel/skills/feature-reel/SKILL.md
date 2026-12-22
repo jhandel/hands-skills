@@ -1,6 +1,6 @@
 ---
 name: feature-reel
-description: Create narrated or silent web app walkthroughs, training videos and product demos with Playwright. Edit pacing, generate approved voice-overs via ElevenLabs MCP, mix optional music and export MP4s, captions and transcripts.
+description: Create narrated or silent web app walkthroughs, training videos and product demos with Playwright. Edit pacing, generate approved voice-overs via ElevenLabs MCP, mix optional music and export MP4s, captions, transcripts and step-by-step PDF training guides with screenshots.
 ---
 
 # Feature reel: scripted screen recording + voice-over (+ music) + captions
@@ -54,6 +54,14 @@ and ask. Restate the URL and the confirmation in the plan you show the user. For
   picker (`pickPhoto()`), hidden banners or debug toolbars, rewritten responses via `page.route(...)`, trimmed load gaps.
 - **Length:** 45–90 s for a reel; 1–2.5 min per training chapter. Plan about 2.5 spoken words per second of video.
 - **Music or not:** training videos are usually narration only; promos get the music bed. Ask.
+
+### Training deliverables
+
+For training, follow [Training lessons](references/training.md) from planning through delivery.
+Pair each task with a numbered screenshot PDF unless the user requests video only. Agree on a
+representative video and guide before scaling up a series. Track capture, edit, guide and approval
+separately. For AMP desktop lessons reuse the AMP Training layout there. Preserve other projects’
+own styles. A silent training cut still needs written instructions, captions and a transcript.
 
 ## 2. Record
 ```bash
@@ -136,6 +144,12 @@ python captions.py --script display.txt --timing timing.json --vo vo-take1.mp3 -
   YouTube Studio: Subtitles → Add language → Upload file → With timing (.srt), or Without timing (.txt).
 - **Web copies** for sharing: `ffmpeg -i reel-vo.mp4 -c:v libx264 -preset slow -crf 27 -c:a copy -movflags +faststart reel-web.mp4`.
 - Sharing with reviewers: `references/sharing.md`.
+
+## 7. Training guide and review set
+
+Run [guide.mjs](scripts/guide.mjs) with reviewed frames and written steps as described in
+[Training lessons](references/training.md). Recheck screenshots and timing after edits, update the
+series tracker, and test the review and download links on the chosen sharing route.
 
 ## Report honestly
 - Report the placement checks you ran and any credits reported by ElevenLabs. Ask the user to listen to the selected take.

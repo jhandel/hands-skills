@@ -1,7 +1,7 @@
 # Recording AMP (KMP) training videos
 
 AMP is the kingdom management platform (KMP) used by SCA kingdoms. These notes come from producing a series of AMP
-Gatherings training videos.
+Gatherings training videos. Use the [AMP Training layout](training.md#amp-training-layout) for desktop lessons and match the task, role and step order in the PDF.
 
 ## Before anything: which install, and is it training data?
 Ask the user, in chat:

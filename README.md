@@ -4,7 +4,7 @@ Install skills for **OpenAI Codex** or **Claude Code** from the same GitHub repo
 
 | Plugin | What it does |
 | --- | --- |
-| [Feature Reel](plugins/feature-reel/) | Record a web app walkthrough, review the script, add optional ElevenLabs narration and export an MP4, captions and transcript. |
+| [Feature Reel](plugins/feature-reel/) | Record a web app walkthrough, review the script, add optional ElevenLabs narration and export an MP4, captions, transcript and illustrated training guide. |
 
 ## OpenAI Codex
 
@@ -63,7 +63,8 @@ plugins/<plugin>/
 2. Point both catalog entries at the same `./plugins/<plugin>` directory. Match the name and version in both manifests and the Claude catalog. Bump the plugin version for updates.
 3. Add a row above. Document dependencies and any sign-in or paid steps in the plugin folder.
 4. Run `python3 -m unittest discover -s tests` for offline catalog and audio checks. Install FFmpeg to include the conversion test.
-5. Run `claude plugin validate .` and `claude plugin validate plugins/<plugin>`. In clean test profiles, add the local checkout with `codex plugin marketplace add .` and `claude plugin marketplace add .`. Install the plugin from both catalogs and verify its bundled files before publishing.
+   For training exports, prepare a fresh workspace with `new-reel.mjs` and run `node tests/training.mjs /path/to/prepared-reel` with the [AMP render dependencies](plugins/feature-reel/skills/feature-reel/references/training.md#amp-training-layout).
+5. Run `claude plugin validate .` and `claude plugin validate plugins/<plugin>`. In clean test profiles, add the local checkout with `codex plugin marketplace add .` and `claude plugin marketplace add "$PWD"`. Install the plugin from both catalogs and verify its bundled files before publishing.
 
 See the [OpenAI plugin packaging guide](https://developers.openai.com/plugins/build/plugins) and [Claude Code marketplace guide](https://code.claude.com/docs/en/plugin-marketplaces).
 

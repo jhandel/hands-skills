@@ -7,6 +7,13 @@
   file itself, not a zip.
 - Give files clear numbered names (`01-quick-create.mp4`, `02a-…`) that match the chapter list reviewers see.
 
+For training, include the matching screenshot PDF, transcript, captions and the series tracker.
+For remote review, use an authorized destination reachable from the viewer’s computer. Offer
+streaming playback, direct downloads and a ZIP containing only deliverables. Keep the source
+workspace, state files, scripts and raw takes outside the shared directory. Test the actual URL,
+byte ranges for seeking, playback and downloaded files. A local check alone cannot establish
+reachability from another computer. Keep private review material private when troubleshooting.
+
 ## Local review
 In Codex or Claude Code, link or attach the finished files using the client’s available file tools. For a remote
 recording host, make the location clear and confirm that the reviewer can reach it. Keep expiring ElevenLabs
